@@ -350,6 +350,14 @@ function toast(msg){
   document.body.append(t); setTimeout(()=>t.remove(), 2800);
 }
 const uid = p => p + Math.random().toString(36).slice(2,9);
+// Known courses the organiser can add in one tap. Opens the editor prefilled, so check against the card before saving.
+// Crondon Park (Championship course, men's ratings) from golfsherpa.co.uk and golfcore.org, checked Nov 2026.
+const COURSE_PRESETS = [
+  {name:"Crondon Park",
+   par:[4,4,5,3,4,5,3,4,5, 4,3,4,5,3,4,4,3,5],
+   si:[5,17,9,13,1,7,15,3,11, 4,16,12,2,8,14,6,18,10],
+   tees:[{name:"Yellow", cr:70.6, slope:127}, {name:"White", cr:72.2, slope:131}, {name:"Black", cr:73.9, slope:131}, {name:"Red", cr:69.0, slope:122}]},
+];
 const today = () => { const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
 const fmtDate = s => { if(!s) return ""; const d=new Date(s+"T12:00:00"); return d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}); };
 const fmtIndex = n => n==null||isNaN(n) ? "" : (n<0 ? "+"+Math.abs(n) : String(n));
@@ -1086,6 +1094,10 @@ function viewSetup(){
       h("button",{class:"btn ghost", onclick:()=>{S.editCourse=JSON.parse(JSON.stringify(c)); render(); window.scrollTo(0,0);}},"Edit")));
   });
   cl.append(h("button",{class:"btn ghost", onclick:()=>{S.editCourse={id:uid("c_"), name:"", par:Array(18).fill(4), si:Array(18).fill(""), tees:[{id:uid("t_"), name:"Yellow", cr:"", slope:""}], isNew:true}; render(); window.scrollTo(0,0);}},"Add a course"));
+  const have = new Set(Object.values(S.courses).map(c=>c.name.trim().toLowerCase()));
+  COURSE_PRESETS.filter(p=>!have.has(p.name.toLowerCase())).forEach(p=>{
+    cl.append(h("button",{class:"btn ghost", onclick:()=>{S.editCourse={id:uid("c_"), name:p.name, par:[...p.par], si:[...p.si], tees:p.tees.map(t=>({id:uid("t_"), name:t.name, cr:String(t.cr), slope:String(t.slope)})), isNew:true}; render(); window.scrollTo(0,0);}},"Add "+p.name));
+  });
   out.push(cl);
   out.push(h("h2",null,"Events"));
   out.push(h("button",{class:"btn big", onclick:()=>startRoundEditor()},"Set up an event"));
